@@ -24,3 +24,10 @@ server:
 benefit:
   # 挂号服务调用时携带的 X-Benefit-Token。空着则拒绝发卡和预占。
   token: ""
+consult:
+  auth:
+    # 这组接口由 X-Benefit-Token 把关，不要求患者 JWT。保留平台默认的内部前缀。
+    open-path-prefixes:
+      - /internal/
+      - /api/pay/callback
+      - /api/benefit

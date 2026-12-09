@@ -38,12 +38,20 @@ pay:
     mch-id: ""
     api-v3-key: ""
     cert-serial-no: ""
-      private-key-path: ""
-      public-key-path: ""
-      public-key-id: ""
+    private-key-path: ""
+    public-key-path: ""
+    public-key-id: ""
   bank:
     mer-id: ""
     sign-cert-path: ""
     sign-cert-password: ""
     unionpay-cert-path: ""
     front-url: https://gateway.95516.com/gateway/api/frontTransReq.do
+consult:
+  auth:
+    # 下单和查询认 X-Pay-Token。渠道回调验签，不要求患者 JWT。
+    open-path-prefixes:
+      - /internal/
+      - /api/pay/callback
+      - /api/payments
+      - /api/pay/notify
