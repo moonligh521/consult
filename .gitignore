@@ -58,3 +58,4 @@ docs/测试/全链路/_*.jsonl
 docs/测试/全链路/_*.txt
 docs/测试/全链路/real-traffic-raw*.csv
 docs/测试/全链路/real-traffic-deidentified*.csv
+.codegraph/
