@@ -4,12 +4,12 @@ description: >
   Use when the user asks for AI code review, independent review of a diff or PR,
   Claude-style review, /ai-code-review, 审查代码, 审查这个 diff, 独立审查,
   按审核流程审查, or to check a change before opening or merging a PR.
-  Do not use when the user only wants CodeRabbit CLI.
+  Do not use when the user only wants an external review CLI.
 ---
 
 # AI Code Review
 
-独立审查者，只读 diff。不修改文件，不跑 CodeRabbit，不把风格偏好当缺陷。
+独立审查者，只读 diff。不修改文件，不调用外部审查插件或审查 CLI，不把风格偏好当缺陷。
 
 对应 Claude Code 流程里 Cursor **能执行** 的层：提交前验证、全新上下文审查、安全审查、轮次收敛。合并策略、发布渠道、线上回滚只写入「人工门控」，不要假装已执行。
 
@@ -21,7 +21,6 @@ Otherwise you are the **orchestrator**. Follow [Orchestrator](#orchestrator) exa
 
 ## When NOT to use
 
-- User said only `coderabbit` / `CodeRabbit` / `coderabbit review` → use that skill instead.
 - User asked to implement or fix (not review) → do not switch into this workflow.
 
 ## Orchestrator
@@ -72,7 +71,7 @@ Run what the change can actually run. Do not claim tests passed without the comm
 
 ### 3. Independent review (mandatory)
 
-Always spawn a **new** `generalPurpose` subagent (`run_in_background: false`). Do not review the diff in this session, even if this chat looks “fresh”. Do not spawn `code-reviewer` or `security-review` (those are CodeRabbit). This skill owns the review; do not also run CodeRabbit.
+Always spawn a **new** `generalPurpose` subagent (`run_in_background: false`). Do not review the diff in this session, even if this chat looks “fresh”. Do not spawn `code-reviewer` or `security-review`。本技能自己完成审查，不调用外部审查插件或审查 CLI。
 
 Subagent prompt **must** include:
 
@@ -81,7 +80,7 @@ Subagent prompt **must** include:
 3. Exact git commands and `<base>` from step 1 (and the module path if split)
 4. `HIGH_RISK=yes|no`
 5. User’s stated intent / ticket / PR body (verbatim, no interpretation from the writing session)
-6. “Read `.cursor/skills/ai-code-review/SKILL.md` and `repo-risk.md`. Execute Review Contract. Do not modify files. Do not use CodeRabbit. Return only the report template.”
+6. “Read `.cursor/skills/ai-code-review/SKILL.md` and `repo-risk.md`. Execute Review Contract. Do not modify files. Do not use external review plugins or CLIs. Return only the report template.”
 
 ### 4. Verify findings
 
@@ -232,5 +231,5 @@ Security 无发现时该节只写 `无`。未关闭的 Security 不得合并。
 - Mixing **sections** (goal/security/defects) with **rounds** (max 3 on the same change)
 - Reviewing in the writing session instead of a subagent
 - Spawning another reviewer when `INDEPENDENT_REVIEWER=1` is already set
-- Treating CodeRabbit as this workflow, or double-reviewing after a completed CodeRabbit run unless the user asked for this independent pass
+- Treating an external review plugin as this workflow, or double-reviewing after a completed external review unless the user asked for this independent pass
 - Filling 人工门控 as if merge/rollback already happened
